@@ -1,6 +1,9 @@
 import pgzrun
 import pygame
 from random import randint
+score=0
+game_duration = 30  # Game duration in seconds
+start_time=0
 
 WIDTH = 800
 HEIGHT = 600
@@ -15,16 +18,24 @@ space_ship.pos = (WIDTH // 2, HEIGHT // 2)
 
 def draw():
     screen.clear()
-    stars.draw()
-    space_ship.draw()
+    if not game_over:
+        stars.draw()
+        space_ship.draw()
+        screen.draw.text(f"Score: {score}", (10, 10), fontsize=30, color="white")
+        remaining_time = max(0, int(game_duration - (pygame.time.get_ticks() - start_time) / 1000))
+        screen.draw.text(f"Time: {remaining_time}", (WIDTH - 150, 10), fontsize=30, color="white")
+    if game_over:
+        screen.draw.text("Game Over!", (WIDTH // 2 - 100, HEIGHT // 2), fontsize=50, color="red")
+        screen.draw.text(f"Final Score: {score}", (WIDTH // 2 - 100, HEIGHT // 2 + 60), fontsize=40, color="white")
 
 def update():
+    global score
     if keyboard.left:
         space_ship.x -= 10
     if keyboard.right:
         space_ship.x += 10
     if keyboard.up:
-        space_ship.y -= 10
+        space_ship.y -= 15
     if keyboard.down:
         space_ship.y += 10
 
@@ -34,6 +45,8 @@ def update():
 
     if space_ship.colliderect(stars):
         stars.pos = (randint(0, WIDTH), randint(0, HEIGHT))
+        score += 1
+    
 def time_up():
     global game_over
     game_over = True
